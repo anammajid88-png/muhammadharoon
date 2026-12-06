@@ -1,0 +1,68 @@
+const SERVICES=[['Professional video editing','Clean cuts, pacing and sound that keep viewers watching.'],['Cinematic videography','Gimbal and camera work shot for the edit.'],['Promotional films','Short films that put a brand or event in motion.'],['Commercial ads','Tight, product-first ads for screens of every size.'],['Documentary production','Story-led filming and editing for NGO and field work.'],['Social media content','Vertical and square cuts built for each platform.'],['Color grading','Consistent, graded looks across a whole project.'],['Motion graphics','Titles, lower thirds and animated accents.']];
+const $=s=>document.querySelector(s),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ytId=u=>{if(!u)return'';const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:'')};
+$('#idph').src=PHOTOS[0];$('#abp').src=PHOTOS[0];
+/* intro */
+function endIntro(){const i=$('#intro');if(i.classList.contains('gone'))return;i.classList.add('gone');setTimeout(()=>i.remove(),1000);heroIn()}
+$('#skip').onclick=endIntro;
+if(reduce)$('#intro').remove(),setTimeout(heroIn,50);else setTimeout(endIntro,5200);
+/* hero text */
+function heroIn(){if(window._h)return;window._h=1;const h=$('#h1');h.querySelectorAll('.x,.ch').forEach(n=>n);
+ if(!window.gsap||reduce)return;gsap.from('.hero-in > *',{y:40,opacity:0,stagger:.12,duration:1,ease:'power3.out'});
+ gsap.registerPlugin(ScrollTrigger);gsap.utils.toArray('.s,.pc').forEach(e=>{});}
+/* nav */
+$('#burger').onclick=()=>{const o=$('#menu').classList.toggle('open');$('#burger').setAttribute('aria-expanded',o)};
+document.querySelectorAll('#menu a').forEach(a=>a.onclick=()=>$('#menu').classList.remove('open'));
+const links=[...document.querySelectorAll('a.l')];
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id==='feat'?'portfolio':e.target.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+id))}}),{threshold:.35}).observe&&document.querySelectorAll('section').forEach(s=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=s.id==='feat'?'portfolio':s.id;links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+id))}}),{threshold:.35}).observe(s));
+/* videos: lazy, play only while visible */
+[['vh','HERO_VIDEO'],['va','ABOUT_VIDEO'],['vs','CINEMATIC_STUDIO_VIDEO'],['vf','FEATURED_VIDEO']].forEach(([id,k])=>{const v=$('#'+id),src=CONFIG.videos[k];if(!src||reduce||(navigator.connection&&navigator.connection.saveData))return;
+ v.muted=true;v.defaultMuted=true;v.preload='auto';v.src=src;let inView=false;const go=()=>{if(inView)v.play().catch(()=>{})};
+ v.addEventListener('canplay',go);new IntersectionObserver(es=>es.forEach(e=>{inView=e.isIntersecting;inView?go():v.pause()})).observe(v)});
+/* services */
+$('#svc').innerHTML=SERVICES.map(s=>`<div class="s"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+document.querySelectorAll('.s').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`};c.onmouseleave=()=>c.style.transform=''});
+/* projects */
+let cat='All',term='',shown=9;const lb=$('#lb'),lc=$('#lc');
+function card(p){const id=ytId(p.youtube);return `<button class="pc ${id?'':'soon'}" data-o="${p.order}" aria-label="${id?'Play ':'Placeholder: '}${p.title}">${p.featured?'<span class="fl">FEATURED</span>':''}${id?`<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}<span class="pl"></span><span class="t">${id?p.title:p.title+': video coming soon'}<small>${p.category}</small></span></button>`}
+function openP(o){const p=PROJECTS.find(x=>x.order==o),id=ytId(p.youtube);lc.innerHTML=id?`<div class="vm"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${p.title}" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy"></iframe></div><a class="btn ghost" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open on YouTube</a>`:`<div class="vm" style="display:grid;place-items:center;text-align:center;padding:20px"><div><h3 style="font-size:2.4rem">${p.title}</h3><p style="color:var(--mute)">This project’s video will be added soon.</p></div></div>`;$('#lctl').style.display='none';lb.classList.add('on')}
+function bind(c){c.querySelectorAll('.pc').forEach(b=>b.onclick=()=>openP(b.dataset.o))}
+function render(){const list=PROJECTS.filter(p=>(cat==='All'||p.category===cat)&&(p.title+p.category).toLowerCase().includes(term)).sort((a,b)=>a.order-b.order);
+ $('#pg').innerHTML=list.slice(0,shown).map(card).join('')||'<p>No projects match your search.</p>';$('#more').style.display=list.length>shown?'':'none';bind($('#pg'))}
+$('#chips').innerHTML=['All',...CATS].map(c=>`<button class="${c==='All'?'on':''}">${c}</button>`).join('');
+$('#chips').onclick=e=>{if(e.target.tagName!=='BUTTON')return;cat=e.target.textContent;shown=9;document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b===e.target));render()};
+$('#q').oninput=e=>{term=e.target.value.toLowerCase();shown=9;render()};$('#more').onclick=()=>{shown+=9;render()};
+$('#fg').innerHTML=PROJECTS.filter(p=>p.featured).slice(0,6).map(card).join('');bind($('#fg'));render();
+/* gallery ring */
+const ring=$('#ring'),N=PHOTOS.length;let rot=0,drag=0,sx=0,cur=0;
+PHOTOS.forEach((s,i)=>{const b=document.createElement('button');b.className='fr';b.setAttribute('aria-label','Open portrait '+(i+1));b.innerHTML=`<img src="${s}" style="object-position:${POS[i]||'50% 25%'}" alt="Muhammad Haroon portrait ${i+1}" loading="lazy">`;b.onclick=()=>{if(Math.abs(drag)<6)showPhoto(i)};ring.appendChild(b)});
+const frs=[...ring.children];
+function R(){return innerWidth<860?260:380}
+function place(){frs.forEach((f,i)=>f.style.transform=`rotateY(${i*360/N+rot}deg) translateZ(${R()}px)`);ring.style.transform=`translateZ(${-R()}px)`}
+let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('#stage'));
+(function loop(){if(vis&&!reduce&&!ring._d)rot-=.12;place();requestAnimationFrame(loop)})();
+const st=$('#stage');st.onpointerdown=e=>{ring._d=1;sx=e.clientX;drag=0};
+addEventListener('pointermove',e=>{if(!ring._d)return;drag=e.clientX-sx;rot+=(e.clientX-(ring._l||e.clientX))*.4;ring._l=e.clientX});
+addEventListener('pointerup',()=>{ring._d=0;ring._l=0;setTimeout(()=>drag=0,50)});
+function showPhoto(i){cur=(i+N)%N;lc.innerHTML=`<img src="${PHOTOS[cur]}" style="object-position:${POS[cur]||'50% 25%'}" alt="Muhammad Haroon portrait ${cur+1}">`;$('#lctl').style.display='';lb.classList.add('on');if(window.gsap&&!reduce)gsap.from('#lc img',{scale:.9,opacity:0,duration:.5})}
+$('#pv').onclick=()=>showPhoto(cur-1);$('#nx').onclick=()=>showPhoto(cur+1);$('#lx').onclick=()=>{lb.classList.remove('on');lc.innerHTML=''};
+let tx=0;lb.ontouchstart=e=>tx=e.touches[0].clientX;lb.ontouchend=e=>{const d=e.changedTouches[0].clientX-tx;if($('#lctl').style.display!=='none'&&Math.abs(d)>50)showPhoto(cur+(d<0?1:-1))};
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')$('#lx').click();if(e.key==='ArrowRight')$('#nx').click();if(e.key==='ArrowLeft')$('#pv').click()});
+/* contact */
+$('#ci').innerHTML=`<a href="tel:+${CONFIG.phone}">Phone<small>${CONFIG.phoneShow}</small></a><a href="https://wa.me/${CONFIG.phone}" target="_blank" rel="noopener">WhatsApp<small>Chat on ${CONFIG.phoneShow}</small></a>`+(CONFIG.email?`<a href="mailto:${CONFIG.email}">Email<small>${CONFIG.email}</small></a>`:'<a class="na">Email<small>To be added</small></a>')+(CONFIG.instagram?`<a href="${CONFIG.instagram}" target="_blank" rel="noopener">Instagram<small>Open profile</small></a>`:'<a class="na">Instagram<small>To be added</small></a>');
+$('#f').onsubmit=e=>{e.preventDefault();const n=$('#fn').value.trim(),m=$('#fe').value.trim(),t=$('#fm').value.trim();
+ $('#en').textContent=n?'':'Enter your name.';$('#ee').textContent=/^\S+@\S+\.\S+$/.test(m)?'':'Enter a valid email address.';$('#em').textContent=t.length>9?'':'Write at least 10 characters.';
+ if(n&&/^\S+@\S+\.\S+$/.test(m)&&t.length>9)open(`https://wa.me/${CONFIG.phone}?text=${encodeURIComponent(`Hi Haroon, I’m ${n} (${m}). ${t}`)}`,'_blank')};
+/* three.js hero */
+(function(){const cv=$('#gl');if(reduce||!window.THREE)return cv.remove();let r;try{r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return cv.remove()}
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=7;const g=new THREE.Group();sc.add(g);
+ const mk=(c,m)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:.3});
+ [[1.7,.07,0x1fae8a],[2.1,.05,0x9b1230],[2.5,.03,0xdfe8e4]].forEach(([rad,t,c],i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(rad,t,24,120),mk(c,.9));m.userData.s=(i+1)*.004;g.add(m)});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.5,1.2,64,1,true),mk(0x111a17,.8));body.rotation.x=Math.PI/2;g.add(body);
+ const glass=new THREE.Mesh(new THREE.SphereGeometry(1.1,48,48),new THREE.MeshPhysicalMaterial({color:0x06231d,metalness:.2,roughness:.05,clearcoat:1}));glass.scale.z=.45;g.add(glass);
+ const pts=new Float32Array(900);for(let i=0;i<900;i++)pts[i]=(Math.random()-.5)*14;const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pts,3));const P=new THREE.Points(pg,new THREE.PointsMaterial({size:.03,color:0x1fae8a}));sc.add(P);
+ sc.add(new THREE.AmbientLight(0xffffff,.35));const l1=new THREE.PointLight(0x1fae8a,2.2,30);l1.position.set(-4,3,5);const l2=new THREE.PointLight(0x9b1230,2.2,30);l2.position.set(4,-3,5);sc.add(l1,l2);
+ let mx=0,my=0,on=true;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ new IntersectionObserver(e=>on=e[0].isIntersecting).observe(cv);
+ function size(){const w=cv.parentElement.clientWidth,h=cv.parentElement.clientHeight;r.setPixelRatio(Math.min(devicePixelRatio,1.75));r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();g.position.x=w>860?2.8:0;g.position.y=w>860?0:-1.6;g.scale.setScalar(w>860?1:.75)}size();addEventListener('resize',size);
+ (function a(){requestAnimationFrame(a);if(!on)return;g.children.forEach(c=>{if(c.userData.s)c.rotation.z+=c.userData.s*(1+Math.abs(mx)*3)});g.rotation.y+=(mx*.8-g.rotation.y)*.05;g.rotation.x+=(my*.6+scrollY*.0006-g.rotation.x)*.05;P.rotation.y+=.0006;r.render(sc,cam)})()})();
