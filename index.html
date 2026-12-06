@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muhammad Haroon | Video Editor & Visual Storyteller</title>
+<meta name="description" content="Muhammad Haroon: video editing, videography, photography and visual storytelling portfolio.">
+<link rel="icon" type="image/png" href="assets/icons/favicon-64.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:title" content="Muhammad Haroon | Video Editor & Visual Storyteller"><meta property="og:description" content="Video editing, videography and visual storytelling portfolio."><meta property="og:image" content="assets/portraits/portrait-1.jpg"><meta name="theme-color" content="#050807">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<div id="intro" role="dialog" aria-label="Introduction"><div class="rig"><div class="ribbon"></div><div class="clip"></div>
+<div class="card"><div class="slot"></div><img class="ph" id="idph" alt="Muhammad Haroon, original portrait"><h2>MUHAMMAD HAROON</h2><p>VIDEO EDITOR | VIDEOGRAPHER | VISUAL STORYTELLER</p><div class="bar"></div></div></div>
+<button class="btn ghost" id="skip">Skip intro</button></div>
+<nav><a class="logo" href="#home" aria-label="Muhammad Haroon, home"><img src="assets/logo/logo.png" alt="Muhammad Haroon logo" width="42" height="42"><span>MUHAMMAD HAROON</span></a><button id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+<ul id="menu"><li><a class="l" href="#home">Home</a></li><li><a class="l" href="#about">About</a></li><li><a class="l" href="#portfolio">Portfolio</a></li><li><a class="l" href="#services">Services</a></li><li><a class="l" href="#gallery">Gallery</a></li><li><a class="l" href="#contact">Contact</a></li></ul></nav>
+<main>
+<section id="home"><video class="bgv" id="vh" muted loop playsinline preload="none" poster="assets/backgrounds/hero-poster.jpg" aria-hidden="true"></video><canvas id="gl" aria-hidden="true"></canvas><div class="shade"></div>
+<div class="hero-in wrap"><svg class="fly" viewBox="0 0 100 80" aria-hidden="true"><path d="M50 40C40 10 8 2 6 24c-2 20 24 22 44 16Z" fill="#1fae8a"/><path d="M50 40C60 10 92 2 94 24c2 20-24 22-44 16Z" fill="#9b1230"/><path d="M50 42C36 46 18 56 26 70c8 10 22-8 24-28Z" fill="#0b6b57"/><path d="M50 42c14 4 32 14 24 28-8 10-22-8-24-28Z" fill="#5c0a1b"/></svg>
+<h1 id="h1" aria-label="Muhammad Haroon">Muhammad<br><em>Haroon</em></h1><p class="sub">VIDEO EDITOR | VIDEOGRAPHER | VISUAL STORYTELLER</p>
+<a class="btn" href="#portfolio">View the work</a> <a class="btn red" href="#contact">Start a project</a></div></section>
+<section id="about"><video class="bgv" id="va" muted loop playsinline preload="none" poster="assets/backgrounds/about-poster.jpg" aria-hidden="true" style="opacity:.32"></video><div class="wrap grid"><div class="pic"><img id="abp" alt="Muhammad Haroon, original portrait" loading="lazy"></div>
+<div><h2>Stories, cut to feel.</h2><p>I’m Muhammad Haroon, a video editor, videographer and photographer. I shoot on location and shape the footage in the edit, from the first frame to the final grade.</p><p>[Add your professional story and experience here. Only confirmed facts will be shown, no numbers until you supply them.]</p>
+<div class="tags"><span>Video editing</span><span>Videography</span><span>Photography</span><span>Visual storytelling</span></div></div></div></section>
+<section id="feat"><video class="vsec" id="vf" muted loop playsinline preload="none" poster="assets/backgrounds/featured-poster.jpg" aria-hidden="true"></video><div class="wrap"><h2>Featured films</h2><div class="pg" id="fg"></div></div></section>
+<section id="portfolio"><div class="wrap"><h2>Portfolio</h2><div class="tools"><input id="q" type="search" placeholder="Search projects" aria-label="Search projects"></div><div class="chips" id="chips"></div><div class="pg" id="pg"></div><p style="margin-top:26px"><button class="btn ghost" id="more">Load more</button></p></div></section>
+<section id="services"><video class="vsec" id="vs" muted loop playsinline preload="none" poster="assets/backgrounds/studio-poster.jpg" aria-hidden="true"></video><div class="wrap"><h2>Services</h2><div class="svc" id="svc"></div></div></section>
+<section id="gallery"><div class="wrap"><h2>Gallery</h2><p style="color:var(--mute)">Tap a portrait to bring it forward. Drag the ring to turn it.</p></div><div class="stage" id="stage"><div class="ring" id="ring"></div></div></section>
+<section id="contact"><div class="wrap"><h2>Let’s make something.</h2><div class="cg"><div class="ci" id="ci"></div>
+<form id="f" novalidate><label>Name<input id="fn" autocomplete="name"><span class="err" id="en"></span></label><label>Email<input id="fe" type="email" autocomplete="email"><span class="err" id="ee"></span></label><label>Message<textarea id="fm" rows="4"></textarea><span class="err" id="em"></span></label><button class="btn" type="submit">Send via WhatsApp</button><p id="note">No form backend is connected yet, so this opens WhatsApp with your message filled in.</p></form></div></div></section>
+</main>
+<footer><img class="flogo" src="assets/logo/logo.png" alt="Muhammad Haroon logo"><b>MUHAMMAD HAROON</b>Video editor · Videographer · Visual storyteller<p class="dev">Developed by Anam Majid</p></footer>
+<div class="lb" id="lb" role="dialog" aria-modal="true"><button class="btn ghost x" id="lx">Close</button><div id="lc"></div><div class="ctl" id="lctl"><button class="btn ghost" id="pv">Previous</button><button class="btn ghost" id="nx">Next</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="js/config.js"></script><script src="js/projects.js"></script><script src="js/main.js"></script>
+</body></html>
