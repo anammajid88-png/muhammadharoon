@@ -23,16 +23,31 @@ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.targ
 $('#svc').innerHTML=SERVICES.map(s=>`<div class="s"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
 document.querySelectorAll('.s').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg)`};c.onmouseleave=()=>c.style.transform=''});
 /* projects */
-let cat='All',term='',shown=9;const lb=$('#lb'),lc=$('#lc');
-function card(p){const id=ytId(p.youtube);return `<button class="pc ${id?'':'soon'}" data-o="${p.order}" aria-label="${id?'Play ':'Placeholder: '}${p.title}">${p.featured?'<span class="fl">FEATURED</span>':''}${id?`<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}<span class="pl"></span><span class="t">${id?p.title:p.title+': video coming soon'}<small>${p.category}</small></span></button>`}
-function openP(o){const p=PROJECTS.find(x=>x.order==o),id=ytId(p.youtube);lc.innerHTML=id?`<div class="vm"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${p.title}" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy"></iframe></div><a class="btn ghost" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open on YouTube</a>`:`<div class="vm" style="display:grid;place-items:center;text-align:center;padding:20px"><div><h3 style="font-size:2.4rem">${p.title}</h3><p style="color:var(--mute)">This project’s video will be added soon.</p></div></div>`;$('#lctl').style.display='none';lb.classList.add('on')}
-function bind(c){c.querySelectorAll('.pc').forEach(b=>b.onclick=()=>openP(b.dataset.o))}
-function render(){const list=PROJECTS.filter(p=>(cat==='All'||p.category===cat)&&(p.title+p.category).toLowerCase().includes(term)).sort((a,b)=>a.order-b.order);
+const lb=$('#lb'),lc=$('#lc');let cat='Films',term='',shown=12;
+const isShort=p=>p.type==='short'||/\/shorts\//.test(p.youtube||'');
+const TITLES=(()=>{try{return JSON.parse(sessionStorage.getItem('yt-titles')||'{}')}catch(e){return{}}})();
+const ttl=p=>p.title||TITLES[ytId(p.youtube)]||('Film '+p.order);
+function card(p,i){const id=ytId(p.youtube),s=isShort(p);
+ const th=id?`<img class="th" src="${p.thumb||'https://i.ytimg.com/vi/'+id+(s?'/hqdefault.jpg':'/maxresdefault.jpg')}" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/${s?'hqdefault':'mqdefault'}.jpg'">`:'';
+ const badge=!id?'COMING SOON':p.featured&&!s?'FEATURED':s?'SHORT':'';
+ return `<button class="pc rv ${id?'':'soon'}" style="--d:${(i%6)*80}ms" data-o="${p.order}" aria-label="${id?'Play ':'Placeholder: '}${ttl(p)}">${th}${badge?`<span class="fl">${badge}</span>`:''}<span class="pl"></span><span class="t"><small>${p.category}</small><b data-t="${id}">${ttl(p)}</b></span></button>`}
+function openP(o){const p=PROJECTS.find(x=>x.order==o),id=ytId(p.youtube),s=isShort(p);
+ lc.innerHTML=id?`<div class="vm ${s?'vs':''}"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" title="${ttl(p)}" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div><h3 class="mt">${ttl(p)}</h3><a class="btn ghost" href="https://www.youtube.com/${s?'shorts/':'watch?v='}${id}" target="_blank" rel="noopener">Watch on YouTube</a>`:`<div class="vm" style="display:grid;place-items:center;text-align:center;padding:20px"><div><h3 style="font-size:2.4rem">${ttl(p)}</h3><p style="color:var(--mute)">This project’s video will be added soon.</p></div></div>`;
+ $('#lctl').style.display='none';lb.classList.add('on')}
+function reveal(root){const els=[...root.querySelectorAll('.rv:not(.in)')];
+ if(reduce||!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>t.style.setProperty('--d','0ms'),1300)}}),{threshold:.08});els.forEach(e=>io.observe(e))}
+function bind(c){c.querySelectorAll('.pc').forEach(b=>b.onclick=()=>openP(b.dataset.o));reveal(c)}
+function render(){const list=PROJECTS.filter(p=>term?(ttl(p)+p.category).toLowerCase().includes(term):p.category===cat).sort((a,b)=>a.order-b.order);
+ $('#pg').className='pg'+(cat==='Shorts'&&!term?' sg':'');
  $('#pg').innerHTML=list.slice(0,shown).map(card).join('')||'<p>No projects match your search.</p>';$('#more').style.display=list.length>shown?'':'none';bind($('#pg'))}
-$('#chips').innerHTML=['All',...CATS].map(c=>`<button class="${c==='All'?'on':''}">${c}</button>`).join('');
-$('#chips').onclick=e=>{if(e.target.tagName!=='BUTTON')return;cat=e.target.textContent;shown=9;document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b===e.target));render()};
-$('#q').oninput=e=>{term=e.target.value.toLowerCase();shown=9;render()};$('#more').onclick=()=>{shown+=9;render()};
-$('#fg').innerHTML=PROJECTS.filter(p=>p.featured).slice(0,6).map(card).join('');bind($('#fg'));render();
+const CATLIST=[...new Set(PROJECTS.map(p=>p.category))];
+$('#chips').innerHTML=CATLIST.map(c=>`<button class="${c===cat?'on':''}">${c}</button>`).join('');
+$('#chips').onclick=e=>{if(e.target.tagName!=='BUTTON')return;cat=e.target.textContent;term='';$('#q').value='';shown=12;document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('on',b===e.target));render()};
+$('#q').oninput=e=>{term=e.target.value.toLowerCase();shown=12;render()};$('#more').onclick=()=>{shown+=12;render()};
+$('#fg').innerHTML=PROJECTS.filter(p=>p.featured&&!isShort(p)&&ytId(p.youtube)).sort((a,b)=>a.order-b.order).slice(0,6).map(card).join('');bind($('#fg'));render();
+PROJECTS.forEach(p=>{const id=ytId(p.youtube);if(!id||p.title||TITLES[id])return;
+ fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)).then(r=>r.json()).then(d=>{if(!d.title)return;TITLES[id]=d.title;try{sessionStorage.setItem('yt-titles',JSON.stringify(TITLES))}catch(e){}document.querySelectorAll('[data-t="'+id+'"]').forEach(n=>n.textContent=d.title)}).catch(()=>{})});
 /* gallery ring */
 const ring=$('#ring'),N=PHOTOS.length;let rot=0,drag=0,sx=0,cur=0;
 PHOTOS.forEach((s,i)=>{const b=document.createElement('button');b.className='fr';b.setAttribute('aria-label','Open portrait '+(i+1));b.innerHTML=`<img src="${s}" style="object-position:${POS[i]||'50% 25%'}" alt="Muhammad Haroon portrait ${i+1}" loading="lazy">`;b.onclick=()=>{if(Math.abs(drag)<6)showPhoto(i)};ring.appendChild(b)});
