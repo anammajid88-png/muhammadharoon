@@ -64,7 +64,24 @@ $('#pv').onclick=()=>showPhoto(cur-1);$('#nx').onclick=()=>showPhoto(cur+1);$('#
 let tx=0;lb.ontouchstart=e=>tx=e.touches[0].clientX;lb.ontouchend=e=>{const d=e.changedTouches[0].clientX-tx;if($('#lctl').style.display!=='none'&&Math.abs(d)>50)showPhoto(cur+(d<0?1:-1))};
 addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')$('#lx').click();if(e.key==='ArrowRight')$('#nx').click();if(e.key==='ArrowLeft')$('#pv').click()});
 /* contact */
-$('#ci').innerHTML=`<a href="tel:+${CONFIG.phone}">Phone<small>${CONFIG.phoneShow}</small></a><a href="https://wa.me/${CONFIG.phone}" target="_blank" rel="noopener">WhatsApp<small>Chat on ${CONFIG.phoneShow}</small></a>`+(CONFIG.email?`<a href="mailto:${CONFIG.email}">Email<small>${CONFIG.email}</small></a>`:'<a class="na">Email<small>To be added</small></a>')+(CONFIG.instagram?`<a href="${CONFIG.instagram}" target="_blank" rel="noopener">Instagram<small>Open profile</small></a>`:'<a class="na">Instagram<small>To be added</small></a>');
+const IG=CONFIG.instagram||'https://www.instagram.com/iam.m.haroon01';
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON={wa:sv('<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2z"/>'),
+ mail:sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+ ig:sv('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/>'),
+ tel:sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>')};
+const CONTACTS=[['tel','Call',CONFIG.phoneShow,'tel:+'+CONFIG.phone,'#1fae8a'],['wa','WhatsApp','Chat on '+CONFIG.phoneShow,'https://wa.me/'+CONFIG.phone,'#25d366'],['mail','Gmail',CONFIG.email||'To be added',CONFIG.email?'mailto:'+CONFIG.email:'','#ea4335'],['ig','Instagram','@iam.m.haroon01',IG,'#e1306c']];
+$('#ci').innerHTML=CONTACTS.map(c=>`<a ${c[3]?`href="${c[3]}"${c[3].startsWith('http')?' target="_blank" rel="noopener"':''}`:'class="na"'} style="--c:${c[4]}"><span class="ic">${ICON[c[0]]}</span><span>${c[1]}<small>${c[2]}</small></span></a>`).join('');
+const soc=document.createElement('div');soc.className='soc';soc.innerHTML=CONTACTS.filter(c=>c[3]&&c[0]!=='tel').map(c=>`<a href="${c[3]}" ${c[3].startsWith('http')?'target="_blank" rel="noopener" ':''}aria-label="${c[1]}" style="--c:${c[4]}">${ICON[c[0]]}</a>`).join('');
+$('footer').insertBefore(soc,$('.dev'));
+/* floating WhatsApp pop-up */
+const wa=document.createElement('div');wa.className='wa';
+wa.innerHTML=`<div class="wp" id="wp" hidden role="dialog" aria-label="WhatsApp chat"><div class="wh"><img src="logo.png" alt=""><div><b>Muhammad Haroon</b><small>WhatsApp</small></div><button id="wx" aria-label="Close chat">×</button></div><div class="wbd"><p class="bub">Hi 👋 How can I help you? Tell me about your video project.</p><textarea id="wt" rows="3" placeholder="Type your message" aria-label="Your message"></textarea><button class="btn" id="wg">Start chat on WhatsApp</button></div></div><button class="wf" id="wfab" aria-label="Chat on WhatsApp" aria-expanded="false">${ICON.wa}</button>`;
+document.body.appendChild(wa);
+const wp=$('#wp'),tog=o=>{wp.hidden=!o;$('#wfab').setAttribute('aria-expanded',o);if(o)$('#wt').focus()};
+$('#wfab').onclick=()=>tog(wp.hidden);$('#wx').onclick=()=>tog(false);
+$('#wg').onclick=()=>{const t=$('#wt').value.trim()||'Hi Haroon, I saw your portfolio and would like to talk about a video project.';open('https://wa.me/'+CONFIG.phone+'?text='+encodeURIComponent(t),'_blank');tog(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!wp.hidden)tog(false)});
 $('#f').onsubmit=e=>{e.preventDefault();const n=$('#fn').value.trim(),m=$('#fe').value.trim(),t=$('#fm').value.trim();
  $('#en').textContent=n?'':'Enter your name.';$('#ee').textContent=/^\S+@\S+\.\S+$/.test(m)?'':'Enter a valid email address.';$('#em').textContent=t.length>9?'':'Write at least 10 characters.';
  if(n&&/^\S+@\S+\.\S+$/.test(m)&&t.length>9)open(`https://wa.me/${CONFIG.phone}?text=${encodeURIComponent(`Hi Haroon, I’m ${n} (${m}). ${t}`)}`,'_blank')};

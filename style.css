@@ -117,3 +117,16 @@ footer{padding:50px 6vw;text-align:center;border-top:1px solid #ffffff14;color:v
 @media(min-width:900px){#fg .pc:first-child{grid-column:span 2;aspect-ratio:auto;min-height:100%}}
 .vm.vs{aspect-ratio:9/16;width:min(88vw,calc(68vh*9/16))}
 .mt{font-size:clamp(1.5rem,4vw,2.4rem);text-align:center;margin-top:4px}
+
+.ci a{display:flex;align-items:center;gap:16px}.ci a>span:last-child{font-weight:700}
+.ic{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--c);border:1px solid var(--c);background:#ffffff0d;transition:.3s}
+.ci a:hover .ic{background:var(--c);color:#fff;transform:rotate(-8deg) scale(1.08)}.ic svg,.soc svg{width:24px;height:24px}
+.soc{display:flex;justify-content:center;gap:14px;margin:18px 0 4px}.soc a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--c);border:1px solid var(--c);transition:.3s}.soc a:hover{background:var(--c);color:#fff;transform:translateY(-3px)}
+.wa{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.wf{position:relative;width:60px;height:60px;border-radius:50%;border:0;background:#25d366;color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 26px #25d36666}.wf svg{width:32px;height:32px}
+.wf:before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25d366;animation:pulse 2.2s ease-out infinite}
+.wp{width:min(88vw,320px);border-radius:18px;overflow:hidden;background:#0b1210;border:1px solid #ffffff22;box-shadow:0 20px 60px #000c;animation:pop .3s ease}.wp[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.95)}}
+.wh{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(135deg,#075e54,var(--sea-d))}.wh img{width:42px;height:42px;border-radius:50%;border:2px solid #fff}.wh div{flex:1;line-height:1.2}.wh small{display:block;opacity:.8}.wh button{background:none;border:0;color:#fff;font-size:1.8rem;cursor:pointer;min-width:44px;min-height:44px}
+.wbd{padding:16px;display:grid;gap:12px}.bub{background:#ffffff14;padding:12px 14px;border-radius:4px 14px 14px 14px;font-size:.92rem}
+.wbd textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff0d;color:#fff;font:inherit;resize:none}
